@@ -5,8 +5,8 @@ This repository contains a minimal web app generated automatically.
 ## Setup
 
 ```bash
-git clone https://github.com/krsna-arch/captcha-solver-123-1760526885.git
-cd captcha-solver-123-1760526885
+git clone https://github.com/krsna-arch/captcha-solver-123-1760528519.git
+cd captcha-solver-123-1760528519
 # open index.html in browser
 Usage
 Open index.html in your browser.

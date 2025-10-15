@@ -1,13 +1,19 @@
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
+const carWidth = 50;
+const carHeight = 100;
+
+const canvasWidth = canvas.width;
+const canvasHeight = canvas.height;
+
+const roadMargin = 50;
+
+// Car state
 const car = {
-  x: canvas.width / 2 - 20,
-  y: canvas.height - 100,
-  width: 40,
-  height: 70,
-  speed: 5,
-  color: 'red'
+  x: (canvasWidth - carWidth) / 2,
+  y: canvasHeight - carHeight - 20,
+  speed: 5
 };
 
 const keys = {
@@ -17,66 +23,76 @@ const keys = {
   ArrowRight: false
 };
 
-function drawCar() {
-  ctx.fillStyle = car.color;
-  ctx.beginPath();
-  ctx.moveTo(car.x + car.width / 2, car.y);
-  ctx.lineTo(car.x + car.width, car.y + car.height / 4);
-  ctx.lineTo(car.x + car.width, car.y + car.height * 3 / 4);
-  ctx.lineTo(car.x + car.width / 2, car.y + car.height);
-  ctx.lineTo(car.x, car.y + car.height * 3 / 4);
-  ctx.lineTo(car.x, car.y + car.height / 4);
-  ctx.closePath();
-  ctx.fill();
+function drawRoad() {
+  ctx.fillStyle = '#555';
+  ctx.fillRect(roadMargin, 0, canvasWidth - 2 * roadMargin, canvasHeight);
 
-  // Windows
-  ctx.fillStyle = '#a0c4ff';
-  ctx.fillRect(car.x + 8, car.y + 15, 10, 15);
-  ctx.fillRect(car.x + 22, car.y + 15, 10, 15);
+  // lane divider
+  ctx.strokeStyle = 'white';
+  ctx.setLineDash([20, 15]);
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(canvasWidth / 2, 0);
+  ctx.lineTo(canvasWidth / 2, canvasHeight);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function drawCar() {
+  ctx.fillStyle = '#D32F2F';
+  ctx.beginPath();
+  // simple car rectangle
+  ctx.fillRect(car.x, car.y, carWidth, carHeight);
+
+  // car windows
+  ctx.fillStyle = '#90CAF9';
+  ctx.fillRect(car.x + 10, car.y + 15, carWidth - 20, 30);
+
+  // wheels
+  ctx.fillStyle = '#333';
+  ctx.fillRect(car.x + 5, car.y + carHeight - 15, 15, 10);
+  ctx.fillRect(car.x + carWidth - 20, car.y + carHeight - 15, 15, 10);
 }
 
 function update() {
-  if(keys.ArrowUp && car.y > 0) car.y -= car.speed;
-  if(keys.ArrowDown && car.y + car.height < canvas.height) car.y += car.speed;
-  if(keys.ArrowLeft && car.x > 0) car.x -= car.speed;
-  if(keys.ArrowRight && car.x + car.width < canvas.width) car.x += car.speed;
+  if (keys.ArrowUp) {
+    car.y = Math.max(0, car.y - car.speed);
+  }
+  if (keys.ArrowDown) {
+    car.y = Math.min(canvasHeight - carHeight, car.y + car.speed);
+  }
+  if (keys.ArrowLeft) {
+    car.x = Math.max(roadMargin, car.x - car.speed);
+  }
+  if (keys.ArrowRight) {
+    car.x = Math.min(canvasWidth - roadMargin - carWidth, car.x + car.speed);
+  }
 }
 
-function draw() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  // Draw road lines
-  ctx.fillStyle = '#555';
-  ctx.fillRect(canvas.width / 4, 0, canvas.width / 2, canvas.height);
-
-  ctx.strokeStyle = 'white';
-  ctx.lineWidth = 4;
-  ctx.setLineDash([20, 20]);
-  ctx.beginPath();
-  ctx.moveTo(canvas.width / 2, 0);
-  ctx.lineTo(canvas.width / 2, canvas.height);
-  ctx.stroke();
-
-  ctx.setLineDash([]);
-  drawCar();
+function clear() {
+  ctx.clearRect(0, 0, canvasWidth, canvasHeight);
 }
 
-function gameLoop() {
+function loop() {
+  clear();
+  drawRoad();
   update();
-  draw();
-  requestAnimationFrame(gameLoop);
+  drawCar();
+  requestAnimationFrame(loop);
 }
 
-document.addEventListener('keydown', e => {
-  if(keys.hasOwnProperty(e.key)) {
-    keys[e.key] = true;
+window.addEventListener('keydown', e => {
+  if (e.code in keys) {
+    keys[e.code] = true;
+    e.preventDefault();
   }
 });
 
-document.addEventListener('keyup', e => {
-  if(keys.hasOwnProperty(e.key)) {
-    keys[e.key] = false;
+window.addEventListener('keyup', e => {
+  if (e.code in keys) {
+    keys[e.code] = false;
+    e.preventDefault();
   }
 });
 
-gameLoop();
+loop();
