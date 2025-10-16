@@ -1,98 +1,60 @@
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
-const carWidth = 50;
-const carHeight = 100;
-
-const canvasWidth = canvas.width;
-const canvasHeight = canvas.height;
-
-const roadMargin = 50;
-
-// Car state
 const car = {
-  x: (canvasWidth - carWidth) / 2,
-  y: canvasHeight - carHeight - 20,
+  x: canvas.width / 2 - 25,
+  y: canvas.height - 80,
+  width: 50,
+  height: 80,
   speed: 5
 };
 
-const keys = {
-  ArrowUp: false,
-  ArrowDown: false,
-  ArrowLeft: false,
-  ArrowRight: false
-};
-
-function drawRoad() {
-  ctx.fillStyle = '#555';
-  ctx.fillRect(roadMargin, 0, canvasWidth - 2 * roadMargin, canvasHeight);
-
-  // lane divider
-  ctx.strokeStyle = 'white';
-  ctx.setLineDash([20, 15]);
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(canvasWidth / 2, 0);
-  ctx.lineTo(canvasWidth / 2, canvasHeight);
-  ctx.stroke();
-  ctx.setLineDash([]);
-}
-
-function drawCar() {
-  ctx.fillStyle = '#D32F2F';
-  ctx.beginPath();
-  // simple car rectangle
-  ctx.fillRect(car.x, car.y, carWidth, carHeight);
-
-  // car windows
-  ctx.fillStyle = '#90CAF9';
-  ctx.fillRect(car.x + 10, car.y + 15, carWidth - 20, 30);
-
-  // wheels
-  ctx.fillStyle = '#333';
-  ctx.fillRect(car.x + 5, car.y + carHeight - 15, 15, 10);
-  ctx.fillRect(car.x + carWidth - 20, car.y + carHeight - 15, 15, 10);
-}
-
-function update() {
-  if (keys.ArrowUp) {
-    car.y = Math.max(0, car.y - car.speed);
-  }
-  if (keys.ArrowDown) {
-    car.y = Math.min(canvasHeight - carHeight, car.y + car.speed);
-  }
-  if (keys.ArrowLeft) {
-    car.x = Math.max(roadMargin, car.x - car.speed);
-  }
-  if (keys.ArrowRight) {
-    car.x = Math.min(canvasWidth - roadMargin - carWidth, car.x + car.speed);
-  }
-}
-
-function clear() {
-  ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-}
-
-function loop() {
-  clear();
-  drawRoad();
-  update();
-  drawCar();
-  requestAnimationFrame(loop);
-}
+const keys = { up: false, down: false, left: false, right: false };
 
 window.addEventListener('keydown', e => {
-  if (e.code in keys) {
-    keys[e.code] = true;
-    e.preventDefault();
+  switch(e.key) {
+    case 'ArrowUp': keys.up = true; break;
+    case 'ArrowDown': keys.down = true; break;
+    case 'ArrowLeft': keys.left = true; break;
+    case 'ArrowRight': keys.right = true; break;
   }
 });
 
 window.addEventListener('keyup', e => {
-  if (e.code in keys) {
-    keys[e.code] = false;
-    e.preventDefault();
+  switch(e.key) {
+    case 'ArrowUp': keys.up = false; break;
+    case 'ArrowDown': keys.down = false; break;
+    case 'ArrowLeft': keys.left = false; break;
+    case 'ArrowRight': keys.right = false; break;
   }
 });
+
+function drawCar() {
+  ctx.fillStyle = 'red';
+  ctx.fillRect(car.x, car.y, car.width, car.height);
+  // simple car windows
+  ctx.fillStyle = 'white';
+  ctx.fillRect(car.x + 12, car.y + 20, 26, 20);
+}
+
+function update() {
+  if(keys.up) car.y -= car.speed;
+  if(keys.down) car.y += car.speed;
+  if(keys.left) car.x -= car.speed;
+  if(keys.right) car.x += car.speed;
+
+  // boundaries
+  if(car.x < 0) car.x = 0;
+  if(car.x + car.width > canvas.width) car.x = canvas.width - car.width;
+  if(car.y < 0) car.y = 0;
+  if(car.y + car.height > canvas.height) car.y = canvas.height - car.height;
+}
+
+function loop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  update();
+  drawCar();
+  requestAnimationFrame(loop);
+}
 
 loop();
